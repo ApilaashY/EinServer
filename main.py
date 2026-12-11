@@ -27,6 +27,7 @@ JELLYFIN_PUBLIC_URL = os.getenv("JELLYFIN_PUBLIC_URL", "").strip().rstrip("/")
 URL_DOWNLOADS_FILE = os.getenv("URL_DOWNLOADS_FILE", "url_downloads")
 URL_RETENTION_DAYS = int(os.getenv("URL_RETENTION_DAYS", "7"))
 TESTING_MODE = os.getenv("TESTING", "False") == "True"
+PRIMARY_EXTENSION = ".mkv"
 
 if TESTING_MODE:
     print("[TESTING MODE ON]")
@@ -196,7 +197,7 @@ def download_movie(movie, on_ready=None, urgent=False):
 
         print(f"Downloading: {movie.title} from {m3u8_link}")
 
-        output_filename = base + ".mkv"
+        output_filename = base + PRIMARY_EXTENSION
         downloaded = download_m3u8(
             m3u8_link,
             output_filename,
