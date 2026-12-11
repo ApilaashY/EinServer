@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Pull the published image and create a container using the local .env settings.
+# Pull the published image and replace the container using local .env settings.
 set -euo pipefail
 cd "$(dirname "$0")"
 
@@ -44,11 +44,6 @@ case "$CONTAINER_JELLYFIN_ADDR" in
 esac
 [[ "$API_PORT" != "0" ]] && PORT_ARGS=(-p "$API_PORT:$API_PORT")
 
-if docker container inspect "$CONTAINER_NAME" >/dev/null 2>&1; then
-  echo "Container '$CONTAINER_NAME' already exists. Remove it before creating a new one." >&2
-  exit 1
-fi
-
 docker pull "$image"
 
 mkdir -p "$FOLDER"
@@ -67,7 +62,13 @@ HOST_MOVIES="$(cd "$FOLDER" && pwd)"
 HOST_DOWNLOADED="$(cd "$(dirname "$DOWNLOADED_FILE")" && pwd)/$(basename "$DOWNLOADED_FILE")"
 HOST_URL_DOWNLOADS="$(cd "$(dirname "$URL_DOWNLOADS_FILE")" && pwd)/$(basename "$URL_DOWNLOADS_FILE")"
 
-docker run -d --name "$CONTAINER_NAME" --restart no \
+if docker container inspect "$CONTAINER_NAME" >/dev/null 2>&1; then
+  echo "Replacing container '$CONTAINER_NAME'."
+  docker stop "$CONTAINER_NAME"
+  docker rm "$CONTAINER_NAME"
+fi
+
+docker run -d --name "$CONTAINER_NAME" --restart unless-stopped \
   --cpus "$DOCKER_CPUS" \
   --cpu-shares "$DOCKER_CPU_SHARES" \
   --memory "$DOCKER_MEMORY" --memory-swap "$DOCKER_MEMORY" \
